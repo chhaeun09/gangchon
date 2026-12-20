@@ -1,7 +1,7 @@
 // 공개 주소: 웹페이지를 GitHub Pages나 Netlify에 올린 뒤, 그 주소를 따옴표 안에 넣으세요.
 // 예: const SITE_URL = 'https://gangchon-ttoori.netlify.app/';
 // 비워 두면 지금 열려 있는 페이지 주소를 QR에 씁니다.
-const SITE_URL = 'const SITE_URL = 'https://chhaeun09.github.io/gangchon/';';
+const SITE_URL = 'https://chhaeun09.github.io/gangchon/';
 
 // ===== 강촌역 신입사원: 데이터 =====
 // 유형 8종 (기획서 6-1)
