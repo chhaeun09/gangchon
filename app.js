@@ -7,17 +7,17 @@ const pick = a => a[Math.floor(Math.random() * a.length)];
 const today = () => { const d = new Date(); return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`; };
 const nowStr = () => { const d = new Date(); return `${today()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; };
 const fmt = n => n.toLocaleString('ko-KR');
-
+ 
 // ---------- 상태 ----------
 const fresh = () => ({v:'home', me:null, iv:null, orderFor:'me', mate:null, team:null, cur:null, depts:[], done:[], logs:[], pts:0, hist:[], rank:0,
   deco:{frame:'rank', stamp:'basic', bg:null, stickers:[]}, owned:['rank','basic'], bgs:[], coupons:[], give:{river:0, bird:0}, vouchers:[], awarded:false, demo:false, ref:null});
 let S = fresh();
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 const load = () => { try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && typeof d === 'object') { S = Object.assign(fresh(), d); S.deco = Object.assign({frame:'rank', stamp:'basic', bg:null, stickers:[]}, S.deco); } } catch (e) {} };
-
+ 
 function addPts(n, why){ S.pts += n; S.hist.unshift({n, why, at: nowStr()}); }
 function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.remove('on'); void t.offsetWidth; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 3200); }
-
+ 
 // ---------- 추천 입사 QR ----------
 const siteBase = () => (SITE_URL || location.href).split(/[?#]/)[0];
 const refUrl = () => siteBase() + '?from=' + encodeURIComponent((S.me && S.me.name) || '신입');
@@ -28,7 +28,7 @@ function drawQR(x, text, X, Y, size){
   for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) x.fillRect(Math.floor(X + (c + 2) * m), Math.floor(Y + (r + 2) * m), Math.ceil(m), Math.ceil(m));
   x.restore();
 }
-
+ 
 // ---------- 계산 ----------
 const T = k => TYPES[k];
 const courseOf = c => c === 'team' ? (S.team || []) : T(c).course;
@@ -60,7 +60,7 @@ function checkVip(){
   if (top && top.me && !S.awarded && myScore() > 0){ S.awarded = true; addPts(1000, '이달의 우수사원 선정'); return true; }
   return false;
 }
-
+ 
 // ---------- 이미지 ----------
 const imgCache = {};
 const loadImg = src => imgCache[src] || (imgCache[src] = new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; }));
@@ -76,7 +76,7 @@ function shrink(file, max = 480){
   });
 }
 function setBg(stop, dim){ const b = $('bg'); const src = `img/${stop}.webp`; if (!b.src.endsWith(src)) b.src = src; b.classList.toggle('dim', !!dim); }
-
+ 
 // ---------- 화면 전환 ----------
 const NAV = ['work','card','mall','rank','info'];
 function go(v){ S.v = v; save(); render(); scrollTo(0, 0); }
@@ -92,7 +92,7 @@ function render(){
   document.documentElement.style.setProperty('--ti', c ? c.ink : '#fff');
   ({home:rHome, iv:rIv, order:rOrder, card:rCard, work:rWork, mall:rMall, rank:rRank, info:rInfo}[S.v] || rHome)();
 }
-
+ 
 // ---------- 1. 첫 화면 ----------
 function rHome(){
   setBg('E1', false);
@@ -105,7 +105,7 @@ function rHome(){
   $('miniRank').innerHTML = `<span class="tape" style="top:-12px;left:70px"></span><h3>이달의 우수사원</h3><ol>${top.map(r => `<li>${esc(r.n)}${r.me ? ' (나)' : ''} · ${r.score}점</li>`).join('')}</ol>`;
   const g = $('goIv'); if (g) g.onclick = () => startIv('me');
 }
-
+ 
 // ---------- 2. 면접 ----------
 function startIv(who, mateName){ S.iv = {who, q:0, sc:{}, pick:-1, picks:[], name: mateName || ''}; go('iv'); }
 function rIv(){
@@ -144,7 +144,7 @@ function nextQ(){
   }
   S.iv = null; go('order');
 }
-
+ 
 // ---------- 3. 발령장 ----------
 function rOrder(){
   const mate = S.orderFor === 'mate' && S.mate;
@@ -162,7 +162,7 @@ function rOrder(){
       <div class="row" style="margin:0">${mate ? `<button class="ticket" data-go="card">동기 사원증 보기 <span>나란히 발급</span></button>` : `<button class="ticket" data-go="card">사원증 만들기 <span>이름·사진 넣기</span></button>`}</div></div>
   </article>`;
 }
-
+ 
 // ---------- 4. 사원증 ----------
 const THEMES = {
   rank:    {bg:'#fbf6ea', head:null, headInk:null, name:'#2b2a33', sub:'#5b5a66'},
@@ -278,7 +278,7 @@ async function makeShot(){
   $('shot').innerHTML = `이미지를 길게 누르거나 오른쪽 클릭해서 저장하세요.<img src="${url}" alt="내 사원증 이미지"><button class="link" id="copyShare" style="color:#fff">공유 문구 복사</button>`;
   $('copyShare').onclick = async () => { try { await navigator.clipboard.writeText(`나 강촌역 ${t.title}(으)로 발령받았어! 담당은 ${t.place}. 너도 또오리 역장 면접 봐 봐. ${refUrl()}`); toast('공유 문구를 복사했어요.'); } catch (e) { toast('복사가 막혀 있어요. 직접 적어 주세요.'); } };
 }
-
+ 
 // ---------- 5. 근무 ----------
 function stopCard(s, c, i){
   const done = logsOf(c).some(l => l.stop === s);
@@ -301,11 +301,11 @@ function rWork(){
   const a = $('after'); if (a) a.onclick = () => afterModal(t.course[2]);
   const m2 = $('mate2'); if (m2) m2.onclick = mateModal;
 }
-
+ 
 // ---------- 모달 ----------
 function openModal(html){ $('modalBox').innerHTML = `<button class="x" data-close aria-label="닫기">×</button>` + html; $('modal').classList.add('on'); const f = $('modalBox').querySelector('input,textarea,select,button:not(.x)'); f && f.focus(); }
 function closeModal(){ $('modal').classList.remove('on'); }
-
+ 
 function logModal(stop, c){
   let photo = null, loc = '위치 없이 작성';
   openModal(`<h2>근무일지</h2><p class="hand" style="font-size:21px;margin:0 0 12px">${esc(STOPS[stop].n)} · ${nowStr()}</p>
@@ -367,7 +367,7 @@ function mateModal(){
     <div class="row"><button type="submit" class="ticket">동기 면접 시작 <span>8문항</span></button></div></form>`);
   $('mateForm').onsubmit = e => { e.preventDefault(); const n = $('mtNm').value.trim(); if (!n){ $('mtNm').focus(); return; } closeModal(); startIv('mate', n); };
 }
-
+ 
 // ---------- 6. 복지몰 ----------
 const ICO = {
   duck:'<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#fff" stroke="#24356c" stroke-width="3"/><circle cx="20" cy="17" r="9" fill="#24356c"/><path d="M14 9l-3-5 6 3z" fill="#24356c"/><circle cx="23" cy="15" r="2" fill="#fff"/><path d="M26 19h8l-7 4z" fill="#f08a24"/></svg>',
@@ -493,7 +493,7 @@ function bgModal(){
   $('modalBox').querySelector('.bgpick').onclick = e => { const b = e.target.closest('button'); if (!b || S.pts < DECO.bg.p) return;
     S.pts -= DECO.bg.p; S.bgs.push(b.dataset.s); S.deco.bg = b.dataset.s; S.hist.unshift({n:-DECO.bg.p, why:`배경: ${STOPS[b.dataset.s].n}`, at:nowStr()}); save(); closeModal(); rMall(); toast('새 배경을 사원증에 적용했어요.'); };
 }
-
+ 
 // ---------- 7. 우수사원 ----------
 function rRank(){
   setBg('E1', true);
@@ -504,7 +504,7 @@ function rRank(){
     <p class="gap-note">${mi === 0 ? '축하해요! 이번 달 1위예요. 사원증에 우수 배지가 붙고, 복지몰 한정 아이템이 열렸어요.' : `1위까지 ${rows[0].score - rows[mi].score + 1}점 남았어요. 근무일지 1장은 10점, 코스 완료는 30점이에요.`}</p>
     <p class="sub" style="margin:6px 0 0">1위 혜택: 우수사원 배지, 보너스 1,000P, 금색 테두리와 '참 잘했오리' 도장 구매 자격</p></section>`;
 }
-
+ 
 // ---------- 8. 내 정보 ----------
 function rInfo(){
   setBg('H2', true);
@@ -524,7 +524,7 @@ function rInfo(){
   $('reset').onclick = e => { if (!armed){ armed = true; e.target.textContent = '정말 지울까요? 한 번 더 누르면 모든 기록이 지워져요'; return; }
     S = fresh(); try { localStorage.removeItem(KEY); } catch (x) {} const c2 = $('idc2'); c2 && c2.remove(); $('hang').classList.remove('pair'); go('home'); toast('처음 상태로 돌아갔어요.'); };
 }
-
+ 
 // ---------- 이벤트 ----------
 document.addEventListener('click', e => {
   const g = e.target.closest('[data-go]'); if (g){ if (g.hasAttribute('data-close')) closeModal(); go(g.dataset.go); return; }
@@ -542,11 +542,12 @@ $('refCopy').onclick = async () => { try { await navigator.clipboard.writeText(r
 $('cardForm').onsubmit = e => { e.preventDefault(); makeShot(); };
 $('toWork').onclick = () => go('work');
 $('toMate').onclick = mateModal;
-
+ 
 // ---------- 시작 ----------
 load();
-{ const f = new URLSearchParams(location.search).get('from'); if (f && !S.me){ S.ref = f.trim().slice(0, 10) || null; save(); } }
+{ const q = new URLSearchParams(location.search), f = q.get('from'); if (f && !S.me){ S.ref = f.trim().slice(0, 10) || null; save(); } if (q.get('demo') === '1'){ S.demo = true; save(); } }
 if (!S.me && !['home','iv','order'].includes(S.v)) S.v = 'home';
 if (S.v === 'iv' && !S.iv) S.v = S.me ? 'work' : 'home';
 render();
 }
+ 
